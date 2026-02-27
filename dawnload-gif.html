@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Giphy Search</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#0f0f0f;
+    color:white;
+    text-align:center;
+}
+
+input{
+    padding:10px;
+    width:260px;
+    border-radius:8px;
+    border:none;
+}
+
+button{
+    padding:8px 12px;
+    margin:5px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.search-btn{
+    background:#00ffcc;
+}
+
+.gif-box{
+    display:inline-block;
+    margin:15px;
+    background:#1c1c1c;
+    padding:10px;
+    border-radius:12px;
+}
+
+img{
+    width:220px;
+    border-radius:8px;
+}
+</style>
+</head>
+<body>
+
+<h2>Giphy Search</h2>
+
+<input type="text" id="searchInput" placeholder="Search GIF...">
+<button class="search-btn" onclick="searchGif()">Search</button>
+
+<div id="results"></div>
+
+<script>
+
+const API_KEY = "DDSQffV4OqMRnJuTmA1Qkhot744tZwvo";
+
+function searchGif(){
+    const query = document.getElementById("searchInput").value;
+    if(!query) return;
+
+    const url = `https://api.giphy.com/v1/gifs/search?api_key=${API_KEY}&q=${query}&limit=12`;
+
+    fetch(url)
+    .then(res => res.json())
+    .then(data => {
+
+        const results = document.getElementById("results");
+        results.innerHTML = "";
+
+        data.data.forEach(gif => {
+
+            const gifUrl = gif.images.original.url;
+            const imageUrl = gif.images.original_still.url;
+
+            const box = document.createElement("div");
+            box.className = "gif-box";
+
+            box.innerHTML = `
+                <img src="${gifUrl}">
+                <br>
+                <button onclick="downloadFile('${gifUrl}')">Download GIF</button>
+                <button onclick="downloadFile('${imageUrl}')">Download Image</button>
+            `;
+
+            results.appendChild(box);
+        });
+
+    });
+}
+
+function downloadFile(url){
+    fetch(url)
+    .then(response => response.blob())
+    .then(blob => {
+        const a = document.createElement("a");
+        const objectUrl = URL.createObjectURL(blob);
+        a.href = objectUrl;
+        a.download = "giphy_file";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(objectUrl);
+    });
+}
+
+</script>
+
+</body>
+</html>
